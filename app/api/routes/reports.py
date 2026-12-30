@@ -146,4 +146,10 @@ def get_report_by_id(report_id: UUID, db: Session = Depends(get_db)):
         )
 
     # OutputFormat.json or OutputFormat.both
+    if not report.json_data:
+        raise AppError(
+            "Generated report data not found",
+            status_code=500,
+            error_code="REPORT_DATA_NOT_FOUND",
+        )
     return PeriodicReport.model_validate(report.json_data)

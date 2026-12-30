@@ -346,6 +346,22 @@ class TestGetReportEndpoint:
         assert resp.status_code == 500
         assert resp.json()["error_code"] == "PDF_NOT_FOUND"
 
+        def test_report_json_data_missing_returns_500(self, client, db):
+            report = Report(
+                period_type=PeriodType.monthly,
+                year=2024,
+                month=7,
+                output_format=OutputFormat.json,
+                status=JobStatus.completed,
+                json_data=None,
+            )
+            db.add(report)
+            db.commit()
+
+            resp = client.get(f"{REPORTS_URL}/{report.report_id}")
+            assert resp.status_code == 500
+            assert resp.json()["error_code"] == "REPORT_DATA_NOT_FOUND"
+
 
 # ---------------------------------------------------------------------------
 # ReportingService Aggregation Logic
