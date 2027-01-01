@@ -101,7 +101,7 @@ class TestTemplateEndpoints:
         assert resp.status_code == 200
         assert resp.json() == []
 
-    def test_create_template(self, client, mock_controller):
+    def test_create_template(self, client, mock_controller, stub_template_pdfs):
         payload = {
             "name": "Fire Report",
             "description": "Fire incident report",
@@ -123,7 +123,7 @@ class TestTemplateEndpoints:
         assert data["fields"]["Location"] == "string"
         mock_controller["mock_extract"].assert_not_called()
 
-    def test_create_then_list(self, client, mock_controller):
+    def test_create_then_list(self, client, mock_controller, stub_template_pdfs):
         """Creating a template should make it appear in the list."""
         client.post(f"{API_PREFIX}/templates/create", json={
             "name": "T1",
@@ -136,6 +136,24 @@ class TestTemplateEndpoints:
         assert len(resp.json()) == 1
         assert resp.json()[0]["name"] == "T1"
         assert resp.json()[0]["description"] == "Test form template"
+
+    @pytest.mark.parametrize(
+        "pdf_path, status",
+        [("missing.pdf", 404), ("notes.txt", 400), ("folder.pdf", 404)],
+    )
+    def test_create_template_rejects_bad_pdf_path(
+        self, client, tmp_path, monkeypatch, pdf_path, status
+    ):
+        monkeypatch.setattr("app.core.paths.PROJECT_ROOT", tmp_path)
+        (tmp_path / "notes.txt").write_text("not a pdf")
+        (tmp_path / "folder.pdf").mkdir()
+
+        resp = client.post(
+            f"{API_PREFIX}/templates/create", json={"name": "bad", "pdf_path": pdf_path}
+        )
+
+        assert resp.status_code == status
+        assert client.get(f"{API_PREFIX}/templates").json() == []
 
     def test_upload_pdf(self, client, pdf_upload, tmp_path, monkeypatch):
         """Upload a valid PDF file."""
@@ -196,7 +214,7 @@ class TestTemplateEndpoints:
         assert resp.status_code == 400
         assert "inside the project" in resp.json()["detail"]
 
-    def test_update_template(self, client, mock_controller):
+    def test_update_template(self, client, mock_controller, stub_template_pdfs):
         created = client.post(f"{API_PREFIX}/templates/create", json={
             "name": "T1",
             "pdf_path": "a.pdf",
@@ -269,6 +287,7 @@ class TestTemplateEndpoints:
 # Form fill endpoints
 # ═══════════════════════════════════════════════════════════════════════════
 
+@pytest.mark.usefixtures("stub_template_pdfs")
 class TestFormEndpoints:
 
     def _seed_template(self, client, mock_controller):

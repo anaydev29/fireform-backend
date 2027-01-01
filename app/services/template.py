@@ -139,11 +139,19 @@ class TemplateService:
             tables=tables_data,
         )
 
+    def _check_template_pdf(self, pdf_path: Path) -> None:
+        if pdf_path.suffix.lower() != ".pdf":
+            raise HTTPException(status_code=400, detail="Only PDF files can be used as templates.")
+        if not pdf_path.is_file():
+            raise HTTPException(status_code=404, detail="PDF file not found.")
+
     def create_template(self, session: Session, template: TemplateCreate) -> TemplateResponse:
         fields = template.fields
         resolved_pdf = self.resolve_pdf_path(template.pdf_path)
 
-        if not fields and resolved_pdf.exists():
+        self._check_template_pdf(resolved_pdf)
+
+        if not fields:
             try:
                 schema, tables, groups = extract_pdf_template(str(resolved_pdf))
                 fields = {"schema": schema, "tables": tables, "groups": groups}

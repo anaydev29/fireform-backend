@@ -9,6 +9,8 @@ import pytest
 from app.core.config import API_PREFIX
 from app.models import FormSubmission, Template
 
+pytestmark = pytest.mark.usefixtures("stub_template_pdfs")
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

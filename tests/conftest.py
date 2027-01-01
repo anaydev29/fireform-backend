@@ -91,6 +91,15 @@ def test_llm(test_registry):
 
 
 @pytest.fixture
+def stub_template_pdfs(monkeypatch):
+    """Let tests register templates whose PDF isn't on disk."""
+    monkeypatch.setattr(
+        "app.services.template.TemplateService._check_template_pdf",
+        lambda self, pdf_path: None,
+    )
+
+
+@pytest.fixture
 def client():
     return TestClient(app)
 

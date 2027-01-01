@@ -12,6 +12,8 @@ from app.core.errors.base import AppError
 from app.models import Input, Job
 from app.services.llm import ModelInfo
 
+pytestmark = pytest.mark.usefixtures("stub_template_pdfs")
+
 
 class TestJobEndpoints:
     def _seed_template(

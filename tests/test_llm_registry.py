@@ -924,7 +924,9 @@ class TestLLMEndpoints:
         assert resp.status_code == 422
         assert resp.json()["error_code"] == "LLM_NOT_AVAILABLE"
 
-    def test_fill_refuses_model_the_provider_lacks(self, client, db, ollama_offers):
+    def test_fill_refuses_model_the_provider_lacks(
+        self, client, db, ollama_offers, stub_template_pdfs
+    ):
         """Refused before anything is stored, including the input for input_text."""
         ollama_offers("qwen2.5:1.5b")
         tpl = client.post(f"{API_PREFIX}/templates/create", json={
@@ -987,7 +989,7 @@ class TestLLMEndpoints:
         assert llm_health["status"] == "unhealthy"
         assert llm_health["detail"] == "GEMINI_API_KEY is set but GEMINI_MODELS is empty."
 
-    def test_jobs_refuse_disabled_provider(self, client, db, monkeypatch):
+    def test_jobs_refuse_disabled_provider(self, client, db, monkeypatch, stub_template_pdfs):
         queued = []
         monkeypatch.setattr("app.api.routes.jobs.fill_form_task.apply_async", lambda *a, **k: queued.append(a))
         tpl = client.post(f"{API_PREFIX}/templates/create", json={
