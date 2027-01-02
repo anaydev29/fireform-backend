@@ -155,6 +155,21 @@ class TestTemplateEndpoints:
         assert resp.status_code == status
         assert client.get(f"{API_PREFIX}/templates").json() == []
 
+    @pytest.mark.parametrize("fields", [{}, {"name": "string"}])
+    def test_create_template_rejects_renamed_text_file(
+        self, client, tmp_path, monkeypatch, fields
+    ):
+        monkeypatch.setattr("app.core.paths.PROJECT_ROOT", tmp_path)
+        (tmp_path / "fake.pdf").write_text("just some text")
+
+        resp = client.post(
+            f"{API_PREFIX}/templates/create",
+            json={"name": "bad", "pdf_path": "fake.pdf", "fields": fields},
+        )
+
+        assert resp.status_code == 400
+        assert client.get(f"{API_PREFIX}/templates").json() == []
+
     def test_upload_pdf(self, client, pdf_upload, tmp_path, monkeypatch):
         """Upload a valid PDF file."""
         # Point the upload directory inside tmp_path (which is inside the project

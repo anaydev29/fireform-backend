@@ -216,7 +216,7 @@ templates_create:
             schema:
               $ref: "../schemas/template.yaml#/Template"
       "400":
-        description: "`pdf_path` is empty, outside the project or not a `.pdf` file"
+        description: "`pdf_path` is empty, outside the project or not a readable PDF"
         content:
           application/json:
             schema:

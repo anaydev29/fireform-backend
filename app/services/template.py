@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from pathlib import Path
 
+import pdfplumber
 from fastapi import HTTPException
 from sqlmodel import Session
 
@@ -144,6 +145,12 @@ class TemplateService:
             raise HTTPException(status_code=400, detail="Only PDF files can be used as templates.")
         if not pdf_path.is_file():
             raise HTTPException(status_code=404, detail="PDF file not found.")
+        # The name isn't enough: a renamed text file would fail later, at fill time
+        try:
+            with pdfplumber.open(pdf_path) as pdf:
+                len(pdf.pages)
+        except Exception:
+            raise HTTPException(status_code=400, detail="File is not a readable PDF.")
 
     def create_template(self, session: Session, template: TemplateCreate) -> TemplateResponse:
         fields = template.fields

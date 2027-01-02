@@ -940,7 +940,8 @@ class TestLLMEndpoints:
         assert db.exec(select(Input)).all() == []
 
     def test_llm_failure_is_answered_and_logged(
-        self, client, test_llm, mock_controller, tmp_path, monkeypatch, caplog
+        self, client, test_llm, mock_controller, tmp_path, monkeypatch, caplog,
+        stub_template_pdfs,
     ):
         """A rejected key reaches the client as LLM_AUTH_FAILED and the log as one line."""
         from app.services.form_filler import filler
